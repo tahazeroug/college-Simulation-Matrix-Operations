@@ -1,0 +1,122 @@
+import tkinter as tk
+from tkinter import messagebox
+from matrix_operations import add_matrices, multiply_matrices
+
+
+def create_matrix(frame, rows, cols):
+    entries = []
+    for i in range(rows):
+        row_entries = []
+        for j in range(cols):
+            entry = tk.Entry(frame, width=6)
+            entry.grid(row=i, column=j, padx=2, pady=2)
+            row_entries.append(entry)
+        entries.append(row_entries)
+    return entries
+
+
+def extract_matrix(entries):
+    matrix = []
+    for row in entries:
+        matrix.append([float(e.get()) for e in row])
+    return matrix
+
+
+def display_result(matrix):
+    result_window = tk.Toplevel()
+    result_window.title("Result")
+
+    for i in range(len(matrix)):
+        for j in range(len(matrix[0])):
+            tk.Label(result_window, text=str(matrix[i][j]), width=8).grid(
+                row=i, column=j, padx=3, pady=3
+            )
+
+
+def launch_app():
+    root = tk.Tk()
+    root.title("Matrix Calculator")
+
+    # ===== Dimension Inputs =====
+    dim_frame = tk.Frame(root)
+    dim_frame.pack(pady=10)
+
+    tk.Label(dim_frame, text="Matrix A Rows").grid(row=0, column=0)
+    tk.Label(dim_frame, text="Matrix A Cols").grid(row=0, column=1)
+    tk.Label(dim_frame, text="Matrix B Rows").grid(row=0, column=2)
+    tk.Label(dim_frame, text="Matrix B Cols").grid(row=0, column=3)
+
+    entry_a_rows = tk.Entry(dim_frame, width=5)
+    entry_a_cols = tk.Entry(dim_frame, width=5)
+    entry_b_rows = tk.Entry(dim_frame, width=5)
+    entry_b_cols = tk.Entry(dim_frame, width=5)
+
+    entry_a_rows.grid(row=1, column=0)
+    entry_a_cols.grid(row=1, column=1)
+    entry_b_rows.grid(row=1, column=2)
+    entry_b_cols.grid(row=1, column=3)
+
+    entry_a_rows.insert(0, "2")
+    entry_a_cols.insert(0, "2")
+    entry_b_rows.insert(0, "2")
+    entry_b_cols.insert(0, "2")
+
+    matrix_frame = tk.Frame(root)
+    matrix_frame.pack(pady=10)
+
+    frame_A = tk.Frame(matrix_frame)
+    frame_A.grid(row=0, column=0, padx=20)
+
+    frame_B = tk.Frame(matrix_frame)
+    frame_B.grid(row=0, column=1, padx=20)
+
+    entries_A = []
+    entries_B = []
+
+    def generate_matrices():
+        nonlocal entries_A, entries_B
+
+        for widget in frame_A.winfo_children():
+            widget.destroy()
+        for widget in frame_B.winfo_children():
+            widget.destroy()
+
+        rows_A = int(entry_a_rows.get())
+        cols_A = int(entry_a_cols.get())
+        rows_B = int(entry_b_rows.get())
+        cols_B = int(entry_b_cols.get())
+
+        entries_A = create_matrix(frame_A, rows_A, cols_A)
+        entries_B = create_matrix(frame_B, rows_B, cols_B)
+
+    def compute(operation):
+        try:
+            A = extract_matrix(entries_A)
+            B = extract_matrix(entries_B)
+
+            if operation == "add":
+                result = add_matrices(A, B)
+            elif operation == "multiply":
+                result = multiply_matrices(A, B)
+            else:
+                raise ValueError("Invalid operation.")
+
+            display_result(result)
+
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
+
+    tk.Button(root, text="Generate Matrices", command=generate_matrices).pack(pady=5)
+
+    op_frame = tk.Frame(root)
+    op_frame.pack(pady=10)
+
+    tk.Button(op_frame, text="Add", width=10,
+              command=lambda: compute("add")).grid(row=0, column=0, padx=10)
+
+    tk.Button(op_frame, text="Multiply", width=10,
+              command=lambda: compute("multiply")).grid(row=0, column=1, padx=10)
+
+    generate_matrices()
+
+    root.mainloop()
